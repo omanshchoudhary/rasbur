@@ -1,5 +1,7 @@
 import { Decoder } from '../base/Decoder.js';
 
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 const HASH_TYPES: Record<number, string> = {
     8: 'CRC32',
     16: 'CRC-64 / half MD5',
@@ -15,7 +17,7 @@ export class HashIdentifier extends Decoder {
     readonly name = 'Hash';
 
     confidence(input: string): number {
-        if (!input) return 0;
+        if (!input || UUID.test(input.trim())) return 0;
 
         const cleanInput = input.replace(/[\s\-:]/g, '');
 
@@ -40,6 +42,8 @@ export class HashIdentifier extends Decoder {
     }
 
     decode(input: string): string | null {
+        if (UUID.test(input.trim())) return null;
+
         try {
             const cleanInput = input.replace(/[\s\-:]/g, '');
             const len = cleanInput.length;
