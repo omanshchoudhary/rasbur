@@ -363,6 +363,16 @@ describe('CaesarCipherDecoder', () => {
     it('rejects gibberish where no shift helps', () => {
         expect(d.confidence('qzkx vbnm jqzx')).toBe(0);
     });
+
+    it('leaves punycode labels to the Punycode decoder', () => {
+        expect(d.confidence('xn--mnchen-3ya')).toBe(0);
+        expect(d.decode('xn--mnchen-3ya')).toBeNull();
+    });
+
+    it('leaves punycode labels mid-sentence or after a dot to the Punycode decoder', () => {
+        expect(d.confidence('visit xn--mnchen-3ya today')).toBe(0);
+        expect(d.confidence('mail.xn--mnchen-3ya')).toBe(0);
+    });
 });
 
 describe('HexDecoder 0x handling', () => {

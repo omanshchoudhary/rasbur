@@ -1,4 +1,5 @@
 import { Decoder } from '../base/Decoder.js';
+import { PunycodeDecoder } from './PunycodeDecoder.js';
 import {
     ENGLISH_FREQ,
     englishLikeness,
@@ -17,6 +18,17 @@ const IMPROVEMENT_FACTOR = 1.3;
 const MAX_CHI = 3.5;
 // Real English keeps j/q/x/z under ~2% of letters
 const MAX_RARE_RATIO = 0.05;
+
+const punycode = new PunycodeDecoder();
+
+// True when any whitespace- or dot-separated token starting with xn-- is
+// something the Punycode decoder actually decodes. Plain text that merely
+// contains the letters "xn--" does not match.
+function hasPunycodeToken(input: string): boolean {
+    return input
+        .split(/[\s.,!?;:'"()]+/)
+        .some((token) => /^xn--/i.test(token) && punycode.decode(token) !== null);
+}
 
 interface ShiftResult {
     shift: number;
@@ -73,6 +85,9 @@ export class CaesarCipherDecoder extends Decoder {
 
         const letterCount = (input.match(/[a-zA-Z]/g) || []).length;
         if (letterCount < MIN_LETTERS) return null;
+        // A token Punycode can decode belongs to the Punycode decoder. Letting a
+        // shift win here returns a false decode that outscores the real one.
+        if (hasPunycodeToken(input)) return null;
 
         const originalChi = this.chiSquared(input);
         const best = this.bestShift(input);
