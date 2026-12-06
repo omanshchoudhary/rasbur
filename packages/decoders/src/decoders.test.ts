@@ -7,6 +7,7 @@ import {
     OctalDecoder,
     UrlDecoder,
     ROT13Decoder,
+    ROT47Decoder,
     QuotedPrintableDecoder,
     CaesarCipherDecoder,
     decodeRegistry,
@@ -128,17 +129,85 @@ describe('ROT13Decoder', () => {
     });
 });
 
+describe('ROT47Decoder', () => {
+    const d = new ROT47Decoder();
+
+    it('decodes the reported printable-ASCII sample', () => {
+        const encoded = 'w6==@ (@C=5[ E9:D :D 2 E6DE';
+
+        expect(d.decode(encoded)).toBe('Hello World, this is a test');
+        expect(d.confidence(encoded)).toBeGreaterThan(0);
+    });
+
+    it('does not claim plain English as ROT47', () => {
+        expect(d.confidence('Hello World, this is a test')).toBe(0);
+    });
+
+    it('does not claim hexadecimal input as ROT47', () => {
+        expect(d.confidence('48656c6c6f20526173627572')).toBe(0);
+    });
+
+    it('does not claim whitespace-separated decimal ASCII as ROT47', () => {
+        expect(d.confidence('065 066 067')).toBe(0);
+    });
+
+    it.each(['dXNlcjpwYXNzQDEyMw%3D%3D', 'search=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0'])(
+        'does not claim percent-encoded URL data as ROT47: %s',
+        (input) => {
+            expect(d.confidence(input)).toBe(0);
+        }
+    );
+
+    it('does not claim URL user-info as ROT47 after decoding a Base64 layer', () => {
+        expect(d.confidence('user:pass@123')).toBe(0);
+    });
+
+    it.each(['P@ssw0rd!2024', 'sk-1234567890abcdef', 'ghp_abcdefghijklmnopqrstuvwxyz123456'])(
+        'does not claim password or API-key-like input as ROT47: %s',
+        (input) => {
+            expect(d.confidence(input)).toBe(0);
+        }
+    );
+
+    it('returns null for input outside printable ASCII', () => {
+        expect(d.decode('encoded\ntext')).toBeNull();
+    });
+});
+
 describe('decodeRegistry + registerDecoders', () => {
     beforeAll(() => registerDecoders());
 
-    it('registers all 19 decoders (idempotently)', () => {
+    it('registers all 20 decoders (idempotently)', () => {
         registerDecoders(); // second call should be a no-op
-        expect(decodeRegistry.getAll()).toHaveLength(19);
+        expect(decodeRegistry.getAll()).toHaveLength(20);
     });
 
     it('looks up a decoder by name', () => {
         expect(decodeRegistry.getByName('Base64')).toBeDefined();
+        expect(decodeRegistry.getByName('ROT47')).toBeDefined();
         expect(decodeRegistry.getByName('Nonexistent')).toBeUndefined();
+    });
+
+    it('auto-detects and decodes the reported ROT47 sample', () => {
+        const result = decodePipeline.decode('w6==@ (@C=5[ E9:D :D 2 E6DE');
+
+        expect(result.steps[0]!.decoderName).toBe('ROT47');
+        expect(result.finalOutput).toBe('Hello World, this is a test');
+    });
+
+    it('stops after decoding URL-encoded Base64 padding instead of applying ROT47 to credentials', () => {
+        const result = decodePipeline.decode('dXNlcjpwYXNzQDEyMw%3D%3D');
+
+        expect(result.steps.map((step) => step.decoderName)).toEqual(['URL', 'Base64']);
+        expect(result.finalOutput).toBe('user:pass@123');
+    });
+
+    it('does not identify plain English text as ROT47', () => {
+        const names = decodePipeline
+            .identify('Hello World, this is a test')
+            .matches.map((match) => match.name);
+
+        expect(names).not.toContain('ROT47');
     });
 
     it('every decoder exposes a non-empty explanation', () => {
