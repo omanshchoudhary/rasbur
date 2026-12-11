@@ -9,6 +9,7 @@ import {
     ROT13Decoder,
     QuotedPrintableDecoder,
     CaesarCipherDecoder,
+    JWTDecoder,
     decodeRegistry,
     DecodePipeline,
     DecodeRegistry,
@@ -350,6 +351,14 @@ describe('base64 helper', () => {
     it('decodes JWT header and payload segments', () => {
         expect(decodeBase64Text('eyJhbGciOiJIUzI1NiJ9')).toBe('{"alg":"HS256"}');
         expect(decodeBase64Text('eyJzdWIiOiJyYXNidXIifQ')).toBe('{"sub":"rasbur"}');
+    });
+
+    it('accepts an unsigned JWT with alg none and an empty signature', () => {
+        const token =
+            'eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJxYS10ZXN0Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzM0MDAwMDAwfQ.';
+        const jwt = new JWTDecoder();
+        expect(jwt.confidence(token)).toBeGreaterThan(0);
+        expect(jwt.decode(token)).toContain('"alg": "none"');
     });
 
     it('skips invalid characters instead of throwing', () => {
