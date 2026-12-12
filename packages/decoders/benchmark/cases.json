@@ -715,6 +715,12 @@
         "layers": ["JWT"]
     },
     {
+        "category": "decode",
+        "input": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJxYS10ZXN0Iiwicm9sZSI6ImFkbWluIiwiaWF0IjoxNzM0MDAwMDAwfQ.",
+        "layers": ["JWT"],
+        "note": "unsigned JWT, alg none, empty signature"
+    },
+    {
         "category": "stacked",
         "input": "NzQ2ZjcwMjA3MzY1NjM3MjY1NzQ=",
         "expect": "top secret",

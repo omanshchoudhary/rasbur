@@ -9,7 +9,7 @@ export class JWTDecoder extends Decoder {
         if (parts.length !== 3) return 0;
 
         const [header, payload, signature] = parts;
-        if (!header || !payload || !signature) return 0;
+        if (!header || !payload) return 0;
 
         const base64urlRegex = /^[A-Za-z0-9_-]+$/;
 
@@ -23,6 +23,8 @@ export class JWTDecoder extends Decoder {
             const payloadObj = JSON.parse(payloadJson);
 
             if (!headerObj.alg || (!payloadObj.exp && !payloadObj.iat)) return 0;
+            // An unsecured JWT (RFC 7519 section 6) has alg "none" and an empty signature.
+            if (!signature && headerObj.alg !== 'none') return 0;
             return 0.95;
         } catch {
             return 0;
