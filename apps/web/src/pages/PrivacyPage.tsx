@@ -45,8 +45,10 @@ export default function PrivacyPage() {
                     body: (
                         <p>
                             The workspace uses browser local storage for your sign-in tokens and for
-                            the page to return to after signing in. It does not use advertising or
-                            tracking cookies, and it runs no analytics.
+                            the page to return to after signing in. The website includes Vercel
+                            Analytics for page views and basic traffic metrics when enabled for the
+                            deployment. Analytics does not receive the strings you submit to the
+                            decoder.
                         </p>
                     ),
                 },
