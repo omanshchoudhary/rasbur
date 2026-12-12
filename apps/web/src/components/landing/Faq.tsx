@@ -18,7 +18,7 @@ const QUESTIONS = [
     {
         question: 'Why did it return nothing?',
         answer: [
-            'A decoder first has to think the input has the right shape. Then Rasbur decodes it and checks whether the output looks like real text. Outputs with control characters, low ASCII content or weak text quality are dropped.',
+            'A decoder first has to think the input has the right shape. Then Rasbur decodes it and checks whether the output looks like real text. Outputs with control characters or weak text quality are dropped, as is mostly non-ASCII output unless it reads as a real script such as Japanese or Cyrillic.',
             'In the workspace, choose a decoder from the decoder selector if you want to force one. Forced decoding bypasses the output quality check, so it can show garbage that automatic mode would reject.',
         ],
     },

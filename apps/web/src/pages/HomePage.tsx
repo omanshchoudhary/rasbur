@@ -226,9 +226,9 @@ export default function HomePage() {
                 <div className="rb-why">
                     <p className="rb-body rb-why-text">
                         Every decoder is scored twice: once on whether the input has the right
-                        shape, and again on whether what comes out looks like real data. The two
-                        scores multiply, and anything under 0.3 is dropped. A string that only looks
-                        encoded comes back untouched.
+                        shape, and again on whether what comes out looks like real data. Output that
+                        scores under 0.3 is dropped, and the two scores multiply to pick the winner
+                        among the rest. A string that only looks encoded comes back untouched.
                     </p>
                     <div className="rb-table-wrap">
                         <table className="rb-table">
