@@ -10,17 +10,31 @@ const STARS_KEY = 'rasbur-stars';
 const HOME_TITLE = 'Rasbur: decode a string without knowing the format';
 
 const PAGE_TITLES: Record<string, string> = {
-    '/decode': 'Workspace',
+    '/decode': 'Online String Decoder',
     '/compare': 'Compare',
     '/history': 'History',
-    '/docs': 'API docs',
+    '/docs': 'Decoder API and MCP Docs',
     '/about': 'About',
-    '/privacy': 'Privacy',
-    '/terms': 'Terms',
+    '/privacy': 'Privacy Policy',
+    '/terms': 'Terms of Use',
     '/login': 'Sign in',
     '/auth/callback': 'Signing in',
     '/settings/profile': 'Profile',
     '/settings/api-keys': 'API keys',
+};
+
+const PUBLIC_PAGE_DESCRIPTIONS: Record<string, string> = {
+    '/': 'Automatically identify and decode Base64, hex, URL, JWT, and stacked strings. Use the web demo or run Rasbur locally.',
+    '/decode':
+        'Decode Base64, hex, URL, JWT, and other supported formats. Rasbur detects the format and unwraps stacked encodings.',
+    '/docs':
+        'Install and use the Rasbur decoder engine, HTTP API, and MCP server. Browse supported formats and examples.',
+    '/about':
+        'Learn how Rasbur identifies encoded strings, scores candidate decoders, and unwraps stacked layers.',
+    '/privacy':
+        'How Rasbur handles account information, decoded inputs, saved history, share links, and website analytics.',
+    '/terms':
+        'Terms for using the Rasbur website, API, open-source packages, and related services.',
 };
 
 function pageTitle(pathname: string): string {
@@ -29,6 +43,46 @@ function pageTitle(pathname: string): string {
         ? 'Shared result'
         : (PAGE_TITLES[pathname] ?? 'Not found');
     return `${page} · Rasbur`;
+}
+
+function setMetaTag(key: 'name' | 'property', id: string, content: string) {
+    let tag = document.head.querySelector<HTMLMetaElement>(`meta[${key}="${id}"]`);
+    if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(key, id);
+        document.head.appendChild(tag);
+    }
+    tag.setAttribute('content', content);
+}
+
+function updatePageMetadata(pathname: string) {
+    const title = pageTitle(pathname);
+    const description = PUBLIC_PAGE_DESCRIPTIONS[pathname];
+    const isPublicPage = description !== undefined;
+    const canonicalUrl = `https://rasbur.vercel.app${pathname}`;
+
+    document.title = title;
+    setMetaTag('name', 'robots', isPublicPage ? 'index, follow' : 'noindex, nofollow');
+
+    if (!isPublicPage) {
+        document.head.querySelector('link[rel="canonical"]')?.remove();
+        return;
+    }
+
+    setMetaTag('name', 'description', description);
+    setMetaTag('property', 'og:title', title);
+    setMetaTag('property', 'og:description', description);
+    setMetaTag('property', 'og:url', canonicalUrl);
+    setMetaTag('name', 'twitter:title', title);
+    setMetaTag('name', 'twitter:description', description);
+
+    let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.appendChild(canonical);
+    }
+    canonical.href = canonicalUrl;
 }
 
 type NavItem = {
@@ -124,7 +178,7 @@ export default function AppLayout() {
     const visibleItems = NAV_ITEMS.filter((item) => !item.auth || isAuthenticated);
 
     useEffect(() => {
-        document.title = pageTitle(location.pathname);
+        updatePageMetadata(location.pathname);
     }, [location.pathname]);
 
     useEffect(() => {
