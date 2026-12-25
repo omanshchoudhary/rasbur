@@ -42,7 +42,7 @@
         "prepublishOnly": "npm run build"
     },
     "dependencies": {
-        "@modelcontextprotocol/server": "^2.0.0",
+        "@modelcontextprotocol/server": "^2.6.0",
         "@rasbur/decoders": "^0.2.0",
         "zod": "^4.6.7"
     },
